@@ -1,0 +1,51 @@
+# ---- 编辑器 / 工作笔记 / AI 本地产物（不入库）----
+.obsidian/
+agent/
+.agents/
+
+# ---- 编译产物：CodeBlocks 工程（任意工程名 / 任意 board）----
+**/obj/
+*.depend
+*.layout
+
+# ---- 编译产物：Makefile 工程（make ac6xxn_xxx，构建目录 objs/）----
+apps/spp_and_le/board/*/objs/
+
+# ---- pre_build 生成物（由 SDK 的 .c 规则预处理生成，每次构建都会重写；
+#      cpu/<chip>/sdk_ld.c、sdk_used_list.c、tools/download.c、isd_config_rule.c 是入库的源）----
+cpu/*/sdk.ld
+cpu/*/sdk_used_list.used*
+cpu/*/tools/download.bat
+cpu/*/tools/isd_config.ini
+
+# ---- 编译产物：JieLi SDK（cpu/<chip>/tools，注意不要用 *.bin 通配，
+#      bd19loader.bin / cfg_tool.bin / p11_code.bin / rom.lst 是厂商自带文件）----
+cpu/*/tools/sdk.elf*
+cpu/*/tools/sdk.lst
+cpu/*/tools/sdk.map
+cpu/*/tools/symbol_tbl.txt
+cpu/*/tools/app.bin
+cpu/*/tools/data_code.bin
+cpu/*/tools/ota.bin
+cpu/*/tools/ota_debug.bin
+cpu/*/tools/ex_mcu*.bin
+cpu/*/tools/text.bin
+cpu/*/tools/data.bin
+cpu/*/tools/common.bin
+cpu/*/tools/bank*.bin
+cpu/*/tools/aec.bin
+cpu/*/tools/aac.bin
+cpu/*/tools/aptx.bin
+cpu/*/tools/jl_isd.ufw
+cpu/*/tools/download/data_trans/app.bin
+cpu/*/tools/download/data_trans/jl_isd.bin
+cpu/*/tools/download/data_trans/jl_isd.fw
+cpu/*/tools/download/data_trans/update.ufw
+cpu/*/tools/download/data_trans/jl_isd.ufw
+
+# ---- 烧录脚本产生的临时文件（data_trans/download.bat 与 *.key 是人工维护、要入库的）----
+cpu/*/tools/download/data_trans/*.mp3
+cpu/*/tools/download/data_trans/*.PIX
+cpu/*/tools/download/data_trans/*.TAB
+cpu/*/tools/download/data_trans/*.res
+cpu/*/tools/download/data_trans/*.sty
