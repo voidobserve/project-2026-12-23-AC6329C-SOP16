@@ -4,8 +4,8 @@
 #include <string.h>
 #include "includes.h"
 #include "adafruit_typedef.h"
-#include "../../../../apps/user_app/led_strip/led_strip_sys.h"
-#include "../../../../apps/user_app/led_strip/led_strand_effect.h"
+#include "led_strip_sys.h"
+#include "led_strand_effect.h"
 #include "led_strip_drive.h"
 
 /*

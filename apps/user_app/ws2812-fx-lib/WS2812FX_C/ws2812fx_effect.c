@@ -6,7 +6,7 @@
 #include "system/includes.h"
 #include "led_strip_drive.h"
 
-#include "../../../../apps/user_app/ws2812-fx-lib/WS2812FX_C/ws2812fx_effect.h"
+#include "ws2812fx_effect.h"
 
 #define CYCLE_T 0
 extern Segment *_seg;

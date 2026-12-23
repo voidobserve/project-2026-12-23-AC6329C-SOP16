@@ -70,26 +70,26 @@ ROOT_PREFIX := ../../../..
 # 编译参数设置
 CFLAGS := \
 	-flto \
-	-target q32s \
-	-integrated-as \
-	-fno-builtin \
-	-mllvm -inline-threshold=5 \
-	-Oz \
-	-integrated-as \
-	-g \
-	-O0 \
-	-flto \
 	-Os \
 	-Wcast-align \
+	-Wundef \
 	-w \
+	-g \
+	-integrated-as \
+	-O0 \
 	-fallow-pointer-null \
 	-Wincompatible-pointer-types \
-	-Wundef \
 	-fprefer-gnu-section \
 	-Wframe-larger-than=256 \
 	-Wreturn-type \
 	-Wimplicit-function-declaration \
 	-fms-extensions \
+	-flto \
+	-target q32s \
+	-integrated-as \
+	-fno-builtin \
+	-mllvm -inline-threshold=5 \
+	-Oz \
 
 
 # C++额外的编译参数
@@ -208,21 +208,56 @@ INCLUDES := \
 	-I../../../../apps/common/device/usb \
 	-I../../../../apps/common/device/usb/device \
 	-I../../../../apps/common/device/usb/host \
+	-I../../../../include_lib/btstack/le \
+	-I../../../../apps/spp_and_le/examples/multi_conn \
+	-I../../../../apps/user_app \
+	-I../../../../apps/user_app/hardware \
+	-I../../../../apps/user_app/led_strip \
+	-I../../../../apps/user_app/one_wire \
+	-I../../../../apps/user_app/protocol \
+	-I../../../../apps/user_app/rf24g_key \
+	-I../../../../apps/user_app/rf433_key \
+	-I../../../../apps/user_app/save_flash \
+	-I../../../../apps/user_app/user_ble_notify \
+	-I../../../../apps/user_app/ws2812-fx-lib/Adafruit_NeoPixel_C \
+	-I../../../../apps/user_app/ws2812-fx-lib/WS2812FX_C \
 	-I$(SYS_INC_DIR) \
 
 
 # 需要编译的 .c 文件
 c_SRC_FILES := \
+	../../../../cpu/bd19/adc_api.c \
+	../../../../cpu/bd19/audio_codec_clock.c \
+	../../../../cpu/bd19/audio_decode/audio_decode.c \
+	../../../../cpu/bd19/audio_encode/audio_encode.c \
+	../../../../cpu/bd19/audio_pwm.c \
+	../../../../cpu/bd19/audio_resample_demo.c \
+	../../../../cpu/bd19/charge.c \
+	../../../../cpu/bd19/chargestore.c \
+	../../../../cpu/bd19/handshake_timer.c \
+	../../../../cpu/bd19/iic_hw.c \
+	../../../../cpu/bd19/iic_soft.c \
+	../../../../cpu/bd19/irflt.c \
+	../../../../cpu/bd19/ledc.c \
+	../../../../cpu/bd19/ledc_test.c \
+	../../../../cpu/bd19/mcpwm.c \
+	../../../../cpu/bd19/plcnt.c \
+	../../../../cpu/bd19/pwm_led.c \
+	../../../../cpu/bd19/setup.c \
+	../../../../cpu/bd19/spi.c \
+	../../../../cpu/bd19/spi_test.c \
+	../../../../cpu/bd19/tone_player.c \
+	../../../../cpu/bd19/uart_dev.c \
 	../../../../apps/common/audio/audio_digital_vol.c \
 	../../../../apps/common/bt_common/bt_test_api.c \
 	../../../../apps/common/cJSON/cJSON.c \
 	../../../../apps/common/debug/debug.c \
-	../../../../apps/common/device/gSensor/fmy/SC7A20_E.c \
-	../../../../apps/common/device/gSensor/fmy/SC7A20_TR.c \
-	../../../../apps/common/device/gSensor/fmy/gSensor_manage.c \
 	../../../../apps/common/device/gSensor/fmy/gsensor_api.c \
+	../../../../apps/common/device/gSensor/fmy/gSensor_manage.c \
 	../../../../apps/common/device/gSensor/fmy/msa310.c \
 	../../../../apps/common/device/gSensor/fmy/msa310_function.c \
+	../../../../apps/common/device/gSensor/fmy/SC7A20_E.c \
+	../../../../apps/common/device/gSensor/fmy/SC7A20_TR.c \
 	../../../../apps/common/device/key/adkey.c \
 	../../../../apps/common/device/key/iokey.c \
 	../../../../apps/common/device/key/irkey.c \
@@ -252,20 +287,6 @@ c_SRC_FILES := \
 	../../../../apps/common/device/usb/usb_config.c \
 	../../../../apps/common/device/usb/usb_host_config.c \
 	../../../../apps/common/temp_trim/dtemp_pll_trim.c \
-	../../../../apps/common/third_party_profile/Tecent_LL/tecent_ll_demo/ll_task.c \
-	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_import.c \
-	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_llsync_data.c \
-	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_llsync_device.c \
-	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_llsync_event.c \
-	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_llsync_ota.c \
-	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_service.c \
-	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_template.c \
-	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_utils_base64.c \
-	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_utils_crc.c \
-	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_utils_hmac.c \
-	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_utils_log.c \
-	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_utils_md5.c \
-	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_utils_sha1.c \
 	../../../../apps/common/third_party_profile/common/custom_cfg.c \
 	../../../../apps/common/third_party_profile/hilink_protocol/hilink_ota.c \
 	../../../../apps/common/third_party_profile/hilink_protocol/hilink_protocol.c \
@@ -290,19 +311,31 @@ c_SRC_FILES := \
 	../../../../apps/common/third_party_profile/hilink_protocol/mbedtls_protocol/sha1.c \
 	../../../../apps/common/third_party_profile/hilink_protocol/mbedtls_protocol/sha256.c \
 	../../../../apps/common/third_party_profile/hilink_protocol/mbedtls_protocol/sha512.c \
+	../../../../apps/common/third_party_profile/jieli/gatt_common/le_gatt_client.c \
+	../../../../apps/common/third_party_profile/jieli/gatt_common/le_gatt_common.c \
+	../../../../apps/common/third_party_profile/jieli/gatt_common/le_gatt_server.c \
 	../../../../apps/common/third_party_profile/jieli/JL_rcsp/bt_trans_data/rcsp_hid_inter.c \
 	../../../../apps/common/third_party_profile/jieli/JL_rcsp/rcsp_bluetooth.c \
 	../../../../apps/common/third_party_profile/jieli/JL_rcsp/rcsp_updata/rcsp_ch_loader_download.c \
 	../../../../apps/common/third_party_profile/jieli/JL_rcsp/rcsp_updata/rcsp_user_update.c \
-	../../../../apps/common/third_party_profile/jieli/gatt_common/le_gatt_client.c \
-	../../../../apps/common/third_party_profile/jieli/gatt_common/le_gatt_common.c \
-	../../../../apps/common/third_party_profile/jieli/gatt_common/le_gatt_server.c \
 	../../../../apps/common/third_party_profile/jieli/online_db/online_db_deal.c \
 	../../../../apps/common/third_party_profile/jieli/online_db/spp_online_db.c \
+	../../../../apps/common/third_party_profile/Tecent_LL/tecent_ll_demo/ll_task.c \
+	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_import.c \
+	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_llsync_data.c \
+	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_llsync_device.c \
+	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_llsync_event.c \
+	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_llsync_ota.c \
+	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_service.c \
+	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_template.c \
+	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_utils_base64.c \
+	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_utils_crc.c \
+	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_utils_hmac.c \
+	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_utils_log.c \
+	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_utils_md5.c \
+	../../../../apps/common/third_party_profile/Tecent_LL/tecent_protocol/ble_qiot_utils_sha1.c \
 	../../../../apps/common/third_party_profile/tuya_protocol/app/demo/tuya_ble_app_demo.c \
 	../../../../apps/common/third_party_profile/tuya_protocol/app/demo/tuya_ota.c \
-	../../../../apps/common/third_party_profile/tuya_protocol/app/product_test/tuya_ble_app_production_test.c \
-	../../../../apps/common/third_party_profile/tuya_protocol/app/uart_common/tuya_ble_app_uart_common_handler.c \
 	../../../../apps/common/third_party_profile/tuya_protocol/extern_components/mbedtls/aes.c \
 	../../../../apps/common/third_party_profile/tuya_protocol/extern_components/mbedtls/ccm.c \
 	../../../../apps/common/third_party_profile/tuya_protocol/extern_components/mbedtls/hmac.c \
@@ -332,17 +365,24 @@ c_SRC_FILES := \
 	../../../../apps/common/update/uart_update.c \
 	../../../../apps/common/update/uart_update_master.c \
 	../../../../apps/common/update/update.c \
+	../../../../apps/user_app/hardware/hardware.c \
+	../../../../apps/user_app/led_strip/led_strand_effect.c \
+	../../../../apps/user_app/led_strip/led_strip_drive.c \
+	../../../../apps/user_app/led_strip/led_strip_sys.c \
+	../../../../apps/user_app/led_strip/led_strip_voice.c \
+	../../../../apps/user_app/led_strip/paint_tool.c \
+	../../../../apps/user_app/one_wire/one_wire.c \
+	../../../../apps/user_app/protocol/dp_data_tran.c \
+	../../../../apps/user_app/rf24g_key/rf24g_key.c \
+	../../../../apps/user_app/rf433_key/rf433_key.c \
+	../../../../apps/user_app/rf433_key/rf433_learn.c \
+	../../../../apps/user_app/save_flash/save_flash.c \
+	../../../../apps/user_app/user_ble_notify/user_ble_notify.c \
+	../../../../apps/user_app/ws2812-fx-lib/Adafruit_NeoPixel_C/neo_pixel.c \
+	../../../../apps/user_app/ws2812-fx-lib/WS2812FX_C/ws2812fx2.c \
+	../../../../apps/user_app/ws2812-fx-lib/WS2812FX_C/ws2812fx_effect.c \
+	../../../../apps/user_app/ws2812-fx-lib/WS2812FX_C/ws2812fx_tool.c \
 	../../../../apps/spp_and_le/app_main.c \
-	../../../../apps/spp_and_le/board/bd19/board_ac6321a_demo.c \
-	../../../../apps/spp_and_le/board/bd19/board_ac6323a_demo.c \
-	../../../../apps/spp_and_le/board/bd19/board_ac6323a_fmy.c \
-	../../../../apps/spp_and_le/board/bd19/board_ac6328a_demo.c \
-	../../../../apps/spp_and_le/board/bd19/board_ac6328b_dongle.c \
-	../../../../apps/spp_and_le/board/bd19/board_ac6329b_demo.c \
-	../../../../apps/spp_and_le/board/bd19/board_ac6329c_demo.c \
-	../../../../apps/spp_and_le/board/bd19/board_ac6329e_demo.c \
-	../../../../apps/spp_and_le/board/bd19/board_ac6329f_demo.c \
-	../../../../apps/spp_and_le/board/bd19/board_ac632n_demo.c \
 	../../../../apps/spp_and_le/config/lib_btctrler_config.c \
 	../../../../apps/spp_and_le/config/lib_btstack_config.c \
 	../../../../apps/spp_and_le/config/lib_driver_config.c \
@@ -410,28 +450,16 @@ c_SRC_FILES := \
 	../../../../apps/spp_and_le/modules/rtc_alarm.c \
 	../../../../apps/spp_and_le/modules/user_cfg.c \
 	../../../../apps/spp_and_le/version.c \
-	../../../../cpu/bd19/adc_api.c \
-	../../../../cpu/bd19/audio_codec_clock.c \
-	../../../../cpu/bd19/audio_decode/audio_decode.c \
-	../../../../cpu/bd19/audio_encode/audio_encode.c \
-	../../../../cpu/bd19/audio_pwm.c \
-	../../../../cpu/bd19/audio_resample_demo.c \
-	../../../../cpu/bd19/charge.c \
-	../../../../cpu/bd19/chargestore.c \
-	../../../../cpu/bd19/handshake_timer.c \
-	../../../../cpu/bd19/iic_hw.c \
-	../../../../cpu/bd19/iic_soft.c \
-	../../../../cpu/bd19/irflt.c \
-	../../../../cpu/bd19/ledc.c \
-	../../../../cpu/bd19/ledc_test.c \
-	../../../../cpu/bd19/mcpwm.c \
-	../../../../cpu/bd19/plcnt.c \
-	../../../../cpu/bd19/pwm_led.c \
-	../../../../cpu/bd19/setup.c \
-	../../../../cpu/bd19/spi.c \
-	../../../../cpu/bd19/spi_test.c \
-	../../../../cpu/bd19/tone_player.c \
-	../../../../cpu/bd19/uart_dev.c \
+	../../../../apps/spp_and_le/board/bd19/board_ac6321a_demo.c \
+	../../../../apps/spp_and_le/board/bd19/board_ac6323a_demo.c \
+	../../../../apps/spp_and_le/board/bd19/board_ac6323a_fmy.c \
+	../../../../apps/spp_and_le/board/bd19/board_ac6328a_demo.c \
+	../../../../apps/spp_and_le/board/bd19/board_ac6328b_dongle.c \
+	../../../../apps/spp_and_le/board/bd19/board_ac6329b_demo.c \
+	../../../../apps/spp_and_le/board/bd19/board_ac6329c_demo.c \
+	../../../../apps/spp_and_le/board/bd19/board_ac6329e_demo.c \
+	../../../../apps/spp_and_le/board/bd19/board_ac6329f_demo.c \
+	../../../../apps/spp_and_le/board/bd19/board_ac632n_demo.c \
 
 
 # 需要编译的 .S 文件

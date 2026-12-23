@@ -923,10 +923,6 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../../user_app/protocol/dp_data_tran.h" />
-		<Unit filename="../../../user_app/rf24g_key/rf24g_app.c">
-			<Option compilerVar="CC" />
-		</Unit>
-		<Unit filename="../../../user_app/rf24g_key/rf24g_app.h" />
 		<Unit filename="../../../user_app/rf24g_key/rf24g_key.c">
 			<Option compilerVar="CC" />
 		</Unit>
