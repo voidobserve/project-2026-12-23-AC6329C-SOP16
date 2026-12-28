@@ -16,6 +16,43 @@
 #include "led_strand_effect.h"
 #include "user_ble_notify.h"
 
+/* 通信指令前缀：APP 下发与设备上报共用，改前缀只改这里 */
+#define ZD_PROTOCOL_PREFIX_LEN 3
+
+static const u8 zd_protocol_prefix[ZD_PROTOCOL_PREFIX_LEN] = {0x01, 0x03, 0xE9};
+
+/**
+ * @brief 把通信指令前缀写入缓冲区
+ * @param buf 目标缓冲区（至少 ZD_PROTOCOL_PREFIX_LEN 字节）
+ * @return 写入的前缀长度
+ */
+static u8 zd_protocol_prefix_put(volatile u8 *buf)
+{
+    u8 i;
+
+    for (i = 0; i < ZD_PROTOCOL_PREFIX_LEN; i++)
+        buf[i] = zd_protocol_prefix[i];
+    return ZD_PROTOCOL_PREFIX_LEN;
+}
+
+/**
+ * @brief 判断缓冲区开头是否为通信指令前缀
+ * @param buf 待检查数据
+ * @param len 数据长度
+ * @return 1=匹配，0=不匹配或长度不足
+ */
+static u8 zd_protocol_prefix_match(const u8 *buf, u8 len)
+{
+    u8 i;
+
+    if (len < ZD_PROTOCOL_PREFIX_LEN)
+        return 0;
+    for (i = 0; i < ZD_PROTOCOL_PREFIX_LEN; i++)
+        if (buf[i] != zd_protocol_prefix[i])
+            return 0;
+    return 1;
+}
+
 dp_data_header_t dp_data_header; // 涂鸦DP数据头
 dp_switch_led_t dp_switch_led;   // DPID_SWITCH_LED开关
 dp_work_mode_t dp_work_mode;     // DPID_WORK_MODE工作模式
@@ -281,11 +318,7 @@ void zd_fb_2_app(u8 *p, u8 len)
 void fb_led_on_off_state(void)
 {
     uint8_t tp_buffer[10];
-    u8 len = 0;
-    // 0x 01 E9 00，指令前缀
-    tp_buffer[len++] = 0x01;
-    tp_buffer[len++] = 0xE9;
-    tp_buffer[len++] = 0x00;
+    u8 len = zd_protocol_prefix_put(tp_buffer);
 
     tp_buffer[len++] = 0x01;
     tp_buffer[len++] = 0x01;
@@ -313,11 +346,7 @@ void fb_led_on_off_state(void)
 void fd_meteor_speed(void)
 {
     uint8_t tp_buffer[10];
-    u8 len = 0;
-    // 0x 01 E9 00，指令前缀
-    tp_buffer[len++] = 0x01;
-    tp_buffer[len++] = 0xE9;
-    tp_buffer[len++] = 0x00;
+    u8 len = zd_protocol_prefix_put(tp_buffer);
 
     tp_buffer[len++] = 0x2F;
     tp_buffer[len++] = 0x01;
@@ -332,11 +361,7 @@ void fd_meteor_speed(void)
 void fd_meteor_cycle(void)
 {
     uint8_t tp_buffer[10];
-    u8 len = 0;
-    // 0x 01 E9 00，指令前缀
-    tp_buffer[len++] = 0x01;
-    tp_buffer[len++] = 0xE9;
-    tp_buffer[len++] = 0x00;
+    u8 len = zd_protocol_prefix_put(tp_buffer);
 
     tp_buffer[len++] = 0x2F;
     tp_buffer[len++] = 0x03;
@@ -352,12 +377,8 @@ void fd_meteor_cycle(void)
 void fd_meteor_on_off(void)
 {
     uint8_t tp_buffer[10];
-    u8 len = 0;
     u8 data = DEVICE_OFF;
-    // 指令前缀 0x 01 E9 00
-    tp_buffer[len++] = 0x01;
-    tp_buffer[len++] = 0xE9;
-    tp_buffer[len++] = 0x00;
+    u8 len = zd_protocol_prefix_put(tp_buffer);
 
     tp_buffer[len++] = 0x2F;
     tp_buffer[len++] = 0x02;
@@ -379,11 +400,7 @@ void fd_meteor_on_off(void)
 void fb_bright(void)
 {
     uint8_t tp_buffer[10];
-    u8 len = 0;
-    // 0x 01 E9 00，指令前缀
-    tp_buffer[len++] = 0x01;
-    tp_buffer[len++] = 0xE9;
-    tp_buffer[len++] = 0x00;
+    u8 len = zd_protocol_prefix_put(tp_buffer);
 
     tp_buffer[len++] = 0x04;
     tp_buffer[len++] = 0x03;
@@ -395,11 +412,7 @@ void fb_bright(void)
 void fb_speed(void)
 {
     uint8_t tp_buffer[10];
-    u8 len = 0;
-    // 0x 01 E9 00，指令前缀
-    tp_buffer[len++] = 0x01;
-    tp_buffer[len++] = 0xE9;
-    tp_buffer[len++] = 0x00;
+    u8 len = zd_protocol_prefix_put(tp_buffer);
 
     tp_buffer[len++] = 0x04;
     tp_buffer[len++] = 0x04;
@@ -411,11 +424,7 @@ void fb_speed(void)
 void fb_sensitive(void)
 {
     uint8_t tp_buffer[10];
-    u8 len = 0;
-    // 0x 01 E9 00，指令前缀
-    tp_buffer[len++] = 0x01;
-    tp_buffer[len++] = 0xE9;
-    tp_buffer[len++] = 0x00;
+    u8 len = zd_protocol_prefix_put(tp_buffer);
 
     tp_buffer[len++] = 0x2F;
     tp_buffer[len++] = 0x05;
@@ -427,11 +436,7 @@ void fb_sensitive(void)
 void fb_rgb_value(void)
 {
     uint8_t tp_buffer[10];
-    u8 len = 0;
-    // 0x 01 E9 00，指令前缀
-    tp_buffer[len++] = 0x01;
-    tp_buffer[len++] = 0xE9;
-    tp_buffer[len++] = 0x00;
+    u8 len = zd_protocol_prefix_put(tp_buffer);
 
     tp_buffer[len++] = 0x04;
     tp_buffer[len++] = 0x01;
@@ -459,11 +464,7 @@ void fb_rgb_value(void)
 void fb_motor_speed(void)
 {
     uint8_t tp_buffer[10];
-    u8 len = 0;
-    // 0x 01 E9 00，指令前缀
-    tp_buffer[len++] = 0x01;
-    tp_buffer[len++] = 0xE9;
-    tp_buffer[len++] = 0x00;
+    u8 len = zd_protocol_prefix_put(tp_buffer);
 
     tp_buffer[len++] = 0x2F;
     tp_buffer[len++] = 0x07;
@@ -474,11 +475,7 @@ void fb_motor_speed(void)
 void fb_motor_mode(void)
 {
     uint8_t tp_buffer[10];
-    u8 len = 0;
-    // 0x 01 E9 00，指令前缀
-    tp_buffer[len++] = 0x01;
-    tp_buffer[len++] = 0xE9;
-    tp_buffer[len++] = 0x00;
+    u8 len = zd_protocol_prefix_put(tp_buffer);
 
     tp_buffer[len++] = 0x2F;
     tp_buffer[len++] = 0x06;
@@ -490,15 +487,13 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
 {
     volatile u8 send_buf_len = 0; // 存放待发送的指令长度
     // const u8 send_addr_len = 6;        // 存放待发送的地址的长度
-    const u8 send_data_prefix_len = 3; // 存放待发送的指令的前缀长度(0x01、0xE9、0x00共3bytes)
+    const u8 send_data_prefix_len = ZD_PROTOCOL_PREFIX_LEN; // 通信指令前缀长度
     volatile uint8_t Send_buffer[20];  // 发送缓存
     // memcpy(Send_buffer, Ble_Addr, 6);
     // send_buf_len += 6;
 
     if (len >= 5 &&
-        LedCommand[0] == 0x01 &&
-        LedCommand[1] == 0xE9 &&
-        LedCommand[2] == 0x00 &&
+        zd_protocol_prefix_match(LedCommand, len) &&
 
         LedCommand[3] == 0x01 &&
         LedCommand[4] == 0x03) // 与APP同步数据
@@ -506,9 +501,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
         // 灯光
         //  -----------------设备信息------------------------------
 
-        Send_buffer[send_buf_len++] = 0x01;
-        Send_buffer[send_buf_len++] = 0xE9;
-        Send_buffer[send_buf_len++] = 0x00;
+        send_buf_len = zd_protocol_prefix_put(Send_buffer);
 
         Send_buffer[send_buf_len++] = 0x07;
         Send_buffer[send_buf_len++] = 0x01;
@@ -668,9 +661,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
     {
         //---------------------------------接收到开关灯命令-----------------------------------
         if (len >= 6 &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x01 &&
             LedCommand[4] == 0x01)
@@ -718,9 +709,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
         }
 
         if (len >= (3 + 3) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x2F &&
             LedCommand[4] == 0x02)
@@ -733,9 +722,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
 
         //---------------------------------更新RGB-----------------------------------
         if (len >= (3 + 6) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x04 &&
             LedCommand[4] == 0x01 &&
@@ -754,9 +741,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
 
         //---------------------------------静态（模式）任务处理-----------------------------------
         if (len >= (3 + 3) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x04 &&
             LedCommand[4] == 0x02 &&
@@ -817,9 +802,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
 
         //---------------------------------动态处理-----------------------------------
         if (len >= (3 + 3) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x04 &&
             LedCommand[4] == 0x02 &&
@@ -837,9 +820,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
 
         //---------------------------------调节亮度0-100-----------------------------------
         if (len >= (3 + 3) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x04 &&
             LedCommand[4] == 0x03)
@@ -858,9 +839,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
 
         //---------------------------------调节速度0-100-----------------------------------
         if (len >= (3 + 3) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x04 &&
             LedCommand[4] == 0x04)
@@ -886,9 +865,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
 
         //---------------------------------更改RGB接口-----------------------------------
         if (len >= (3 + 3) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x04 &&
             LedCommand[4] == 0x05)
@@ -901,9 +878,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
 
         //---------------------------------W（灰度调节）控制----------------------------
         if (len >= (3 + 3) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x04 &&
             LedCommand[4] == 0x06)
@@ -919,9 +894,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
 
         //---------------------------------手机音乐律动 手机麦克风-----------------------------------
         if (len >= (3 + 5) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x06 &&
             LedCommand[4] == 0x04)
@@ -961,9 +934,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
 
         //---------------------------------外麦声控模式-----------------------------------
         if (len >= (3 + 3) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x06 &&
             LedCommand[4] == 0x06)
@@ -983,9 +954,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
             app_set_music_mode(LedCommand[5]);
 
             // send_buf_len = send_addr_len;
-            Send_buffer[send_buf_len++] = 0x01;
-            Send_buffer[send_buf_len++] = 0xE9;
-            Send_buffer[send_buf_len++] = 0x00;
+            send_buf_len = zd_protocol_prefix_put(Send_buffer);
 
             Send_buffer[send_buf_len++] = 0x06;
             Send_buffer[send_buf_len++] = 0x06;
@@ -996,9 +965,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
 
         //---------------------------------设备手机麦或者外麦-----------------------------------
         if (len >= (3 + 3) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x06 &&
             LedCommand[4] == 0x07)
@@ -1022,9 +989,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
             set_fc_effect();
 
             // send_buf_len = send_addr_len;
-            Send_buffer[send_buf_len++] = 0x01;
-            Send_buffer[send_buf_len++] = 0xE9;
-            Send_buffer[send_buf_len++] = 0x00;
+            send_buf_len = zd_protocol_prefix_put(Send_buffer);
 
             Send_buffer[send_buf_len++] = 0x06;
             Send_buffer[send_buf_len++] = 0x07;
@@ -1035,9 +1000,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
 
         //---------------------------------设置麦克风灵，电机，流星 灵敏度-----------------------------------
         if (len >= (3 + 3) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x2F &&
             LedCommand[4] == 0x05)
@@ -1054,9 +1017,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
         //--------------------------  流星相关 ----------------------------------------------
         // --------------------------------流星模式-----------------------------------
         if (len >= (3 + 3) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x2F &&
             LedCommand[4] == 0x00 &&
@@ -1072,9 +1033,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
         }
         //-------------------------------- 流星速度-----------------------------------
         if (len >= (3 + 3) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x2F &&
             LedCommand[4] == 0x01 &&
@@ -1093,9 +1052,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
 
         // --------------------------------流星灯时间间隔-----------------------------------
         if (len >= (3 + 3) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x2F &&
             LedCommand[4] == 0x03 &&
@@ -1114,9 +1071,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
 
         // ---------------------------------设置电机模式-----------------------------------
         if (len >= (3 + 3) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x2F &&
             LedCommand[4] == 0x06)
@@ -1181,9 +1136,7 @@ void parse_zd_data(unsigned char *LedCommand, u8 len)
 
         // --------------------------------设置电机转速-----------------------------------
         if (len >= (3 + 3) &&
-            LedCommand[0] == 0x01 &&
-            LedCommand[1] == 0xE9 &&
-            LedCommand[2] == 0x00 &&
+            zd_protocol_prefix_match(LedCommand, len) &&
 
             LedCommand[3] == 0x2F &&
             LedCommand[4] == 0x07)
