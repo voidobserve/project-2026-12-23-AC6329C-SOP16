@@ -1151,20 +1151,7 @@ static bool __resolve_adv_report(adv_report_t *report_pt, u16 len)
         // printf("===============^");
 
 #if RF24GKEY_ENABLE
-        rf24g_scan(adv_data_pt);
-
-        // if (adv_data_pt[0] == 0xDC && adv_data_pt[1] == 0xDC)
-        // {
-        //     // printf_buf(adv_data_pt, length - 1);
-        //     printf_buf(report_pt->data, report_pt->length);
-        // }
-
-        // if (report_pt->rssi > -60)
-        // if (adv_data_pt[0] == 0x55 && adv_data_pt[1] == 0xAA)
-        // {
-        //     printf_buf(report_pt->data, report_pt->length);
-        // }
-
+        rf24g_scan(report_pt->data, report_pt->length);
 #endif // RF24GKEY_ENABLE
 
         switch (ad_type)

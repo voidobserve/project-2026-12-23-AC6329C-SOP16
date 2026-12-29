@@ -1,6 +1,7 @@
 #ifndef __RF24G_KEY_H__
 #define __RF24G_KEY_H__
 
+#include <stdint.h>
 #include "includes.h"
 
 #define RF24GKEY_ENABLE 1
@@ -230,30 +231,29 @@ enum
 #define RF24G_KEY_SCAN_FILTER_TIME_MS (0)      // 2.4G遥控器按键消抖延时
 
 /*
-    用 AK803-SOP16 写的遥控器
-    完整的功能有28个按键，对应的格式头
+    31 字节伪 BLE 广播的整包 data[]：
+    [5..7] = "SJ-"，[8..9] = 型号两位大写 hex ASCII，[10] = 键值。
+    本工程只接收 SJ-01，其他型号和旧 DCDC 帧都丢弃。
 */
-#define REMOTE_TYPE_28KEY_HEADER_1 0xDC
-#define REMOTE_TYPE_28KEY_HEADER_2 0xDC
+#define RF24G_OFF_HDR (5)
+#define RF24G_OFF_HDR_J (6)
+#define RF24G_OFF_HDR_DASH (7)
+#define RF24G_OFF_MODEL_HI (8)
+#define RF24G_OFF_MODEL_LO (9)
+#define RF24G_OFF_KEY (10)
+#define RF24G_RX_LEN_MIN (11)
 
-typedef struct
-{
-#if 1 // 803 2.4G遥控器 数据包：
-
-    u8 header1;
-    u8 header2;
-
-    u8 key_val;      // 键值
-    u8 fix_val_1;    // 固定值
-    u8 fix_val_2;    // 固定值
-    u8 fix_val_3;    // 固定值
-    u8 dynamic_code; // 滚动码
-
-    // u8 fix_val_4; // 固定值
-
-#endif
-
-} rf24g_recv_info_t; // 指令数据
+#define RF24G_HDR_CHAR_S (0x53)
+#define RF24G_HDR_CHAR_J (0x4A)
+#define RF24G_HDR_CHAR_DASH (0x2D)
+#define RF24G_ASCII_ZERO (0x30)
+#define RF24G_ASCII_NINE (0x39)
+#define RF24G_ASCII_A (0x41)
+#define RF24G_ASCII_F (0x46)
+#define RF24G_HEX_A_VALUE (10)
+#define RF24G_HEX_NIBBLE_SHIFT (4)
+#define RF24G_HEX_INVALID (0xFF)
+#define RF24G_MODEL_SJ01 (0x01)
 
 // 给【指向遥控器按键事件处理函数的指针类型】起别名
 typedef void (*rf24_key_handle_func_t)(void);
@@ -263,6 +263,7 @@ extern volatile u8 rf24g_key_driver_value;
 extern volatile u8 rf24g_key_driver_event;
 extern const rf24_key_handle_func_t rf24_28keys_handle_func_buff[RF24G_28_KEY_EVENT_MAX];
 
+void rf24g_scan(const uint8_t *adv_data, uint16_t len);
 void rf24_key_handle(void);
 
 #endif // RF24GKEY_ENABLE

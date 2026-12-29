@@ -25,6 +25,7 @@
 #define AT_UART_PORT_ID        3  // wakeup_param 里面的port id
 
 #include "../../../../apps/user_app/rf433_key/rf433_key.h" // rf433  
+#include "../../../../apps/user_app/rf24g_key/rf24g_key.h"
 
 void board_power_init(void);
 
@@ -318,7 +319,7 @@ static void board_devices_init(void)
     pwm_led_init(&pwm_led_data);
 #endif
 
-#if (TCFG_IOKEY_ENABLE || TCFG_ADKEY_ENABLE || TCFG_IRKEY_ENABLE || TCFG_TOUCH_KEY_ENABLE || RF_433_KEY_ENABLE)
+#if (TCFG_IOKEY_ENABLE || TCFG_ADKEY_ENABLE || TCFG_IRKEY_ENABLE || TCFG_TOUCH_KEY_ENABLE || RF24GKEY_ENABLE || RF_433_KEY_ENABLE)
 	key_driver_init();
 #endif
 

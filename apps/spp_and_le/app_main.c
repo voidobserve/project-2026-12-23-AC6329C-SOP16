@@ -28,14 +28,12 @@
 #define LOG_CLI_ENABLE
 #include "debug.h"
 
-// #include "../../../apps/user_app/rf24g_key/rf24g_key.h"
-#include "../../../apps/user_app/one_wire/one_wire.h"
-#include "../../../apps/user_app/rf433_key/rf433_key.h"
-#include "../../../apps/user_app/rf433_key/rf433_learn.h"
-#include "../../../apps/user_app/led_strip/led_strip_sys.h"
-#include "../../../apps/user_app/led_strip/led_strand_effect.h"
-#include "../../../apps/user_app/ws2812-fx-lib/WS2812FX_C/ws2812fx_effect.h"
-#include "../../../apps/user_app/ws2812-fx-lib/WS2812FX_C/WS2812FX.h"
+#include "one_wire.h"
+#include "rf433_key.h"
+#include "rf433_learn.h"
+#include "led_strip_sys.h"
+#include "led_strand_effect.h"
+#include "WS2812FX.h"
 
 #include "rf24g_key.h"
 #include "user_include.h"
@@ -342,7 +340,9 @@ ___interrupt
     extern void one_wire_send(void);
     one_wire_send(); // steomotor
 
+#if RF_433_KEY_ENABLE
     rf_433_key_decode_isr(); // rf433解码函数
+#endif // RF_433_KEY_ENABLE
 }
 
 void user_timer_init(void)
@@ -384,7 +384,9 @@ void main_while(void)
 #endif // #if RF_433_LEARN_ENABLE
 
         // effect_stepmotor(); // 声控，电机的音乐效果
+#if RF_433_KEY_ENABLE
         rf_433_key_event_handle();
+#endif // RF_433_KEY_ENABLE
         rf24_key_handle();
 
         save_user_data_time_count_down();
@@ -602,7 +604,9 @@ void my_main(void)
     mic_gpio_init();     // mic
     led_state_init();    // 流星灯
     mcu_com_init();      // 电机一线通信
+#if RF_433_KEY_ENABLE
     rf_433_key_config(); // rf433信号接收引脚
+#endif // RF_433_KEY_ENABLE
 
     sys_s_hi_timer_add(NULL, WS2812_circle_task, 10); // 10ms
 

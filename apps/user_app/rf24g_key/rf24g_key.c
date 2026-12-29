@@ -8,7 +8,7 @@
 #if (RF24GKEY_ENABLE)
 
 /*
-    用 AK803-SOP16 写的遥控器
+    28 键 2.4G 遥控器按键表（SJ-01 帧，帧格式见 rf24g_key.h）
 */
 const u8 rf24g_key_type_28keys_table[][RF34G_KEY_EVENT_MAX + 1] = {
     {RF24G_KEY_VAL_R1C1, RF24G_28_KEY_EVENT_R1C1_PRESS, RF24G_28_KEY_EVENT_R1C1_CLICK, RF24G_28_KEY_EVENT_R1C1_LONG, RF24G_28_KEY_EVENT_R1C1_HOLD, RF24G_28_KEY_EVENT_R1C1_LOOSE},
@@ -50,10 +50,9 @@ const u8 rf24g_key_type_28keys_table[][RF34G_KEY_EVENT_MAX + 1] = {
 volatile u8 rf24g_key_driver_event = 0; // 由 key_driver_scan() 更新
 volatile u8 rf24g_key_driver_value = 0; // 由 key_driver_scan() 更新
 
-static volatile u8 rf24g_rx_flag = 0;       // 是否收到了新的数据
-volatile rf24g_recv_info_t rf24g_recv_info; // 存放接收到的数据包
-volatile u8 chromatic_circle_val = 0;       // 存放色环按键对应的数值，范围：0x00~0xFF
-volatile u8 rf24g_key_val = NO_KEY;         // 存放按键键值
+static volatile u8 rf24g_rx_flag = 0; // 是否收到了新的数据
+volatile u8 chromatic_circle_val = 0; // 存放色环按键对应的数值，范围：0x00~0xFF
+volatile u8 rf24g_key_val = NO_KEY;   // 存放按键键值
 
 static u8 rf24g_get_key_value(void); // 获取按键键值的函数声明
 volatile struct key_driver_para rf24g_scan_para = {
@@ -67,20 +66,76 @@ volatile struct key_driver_para rf24g_scan_para = {
     .get_value = rf24g_get_key_value,
 };
 
-// 底层按键扫描，由 __resolve_adv_report() 调用
-void rf24g_scan(u8 *recv_buff)
+// 判断是否为 "SJ-" 开头的 SJ-xx 帧；长度不够或前缀不符返回 0
+static uint8_t rf24g_is_sj_frame(const uint8_t *adv_data, uint16_t len)
 {
-    rf24g_recv_info_t *p = (rf24g_recv_info_t *)recv_buff;
-    if (p->header1 == REMOTE_TYPE_28KEY_HEADER_1 &&
-        p->header2 == REMOTE_TYPE_28KEY_HEADER_2)
+    if (len < RF24G_RX_LEN_MIN)
     {
-#if USER_DEBUG_ENABLE
-        // printf_buf(recv_buff, sizeof(rf24g_recv_info_t)); // 打印接收到的数据包
-#endif
-
-        rf24g_key_val = p->key_val;
-        rf24g_rx_flag = 1;
+        return 0;
     }
+
+    if (adv_data[RF24G_OFF_HDR] != RF24G_HDR_CHAR_S ||
+        adv_data[RF24G_OFF_HDR_J] != RF24G_HDR_CHAR_J ||
+        adv_data[RF24G_OFF_HDR_DASH] != RF24G_HDR_CHAR_DASH)
+    {
+        return 0;
+    }
+
+    return 1;
+}
+
+// 把型号的一位大写十六进制 ASCII 转成 0~15，非法字符返回 RF24G_HEX_INVALID
+static uint8_t rf24g_hex_digit(uint8_t ch)
+{
+    if (ch >= RF24G_ASCII_ZERO && ch <= RF24G_ASCII_NINE)
+    {
+        return (uint8_t)(ch - RF24G_ASCII_ZERO);
+    }
+
+    if (ch >= RF24G_ASCII_A && ch <= RF24G_ASCII_F)
+    {
+        return (uint8_t)(ch - RF24G_ASCII_A + RF24G_HEX_A_VALUE);
+    }
+
+    return RF24G_HEX_INVALID;
+}
+
+// 把型号的两位大写十六进制 ASCII 解析成 8 位数值，遇到非法字符返回 RF24G_HEX_INVALID
+static uint8_t rf24g_parse_model(uint8_t ch_hi, uint8_t ch_lo)
+{
+    uint8_t hi = rf24g_hex_digit(ch_hi);
+    uint8_t lo = rf24g_hex_digit(ch_lo);
+
+    if (hi == RF24G_HEX_INVALID || lo == RF24G_HEX_INVALID)
+    {
+        return RF24G_HEX_INVALID;
+    }
+
+    return (uint8_t)((hi << RF24G_HEX_NIBBLE_SHIFT) | lo);
+}
+
+// 底层按键扫描，由 __resolve_adv_report() 调用；adv_data 为 BLE 广播整包 data[]
+void rf24g_scan(const uint8_t *adv_data, uint16_t len)
+{
+    if (NULL == adv_data || len < RF24G_RX_LEN_MIN)
+    {
+        return;
+    }
+
+    if (!rf24g_is_sj_frame(adv_data, len))
+    {
+        return;
+    }
+
+    // 型号白名单：只放行 SJ-01，避免与同系列其他型号互控
+    if (rf24g_parse_model(adv_data[RF24G_OFF_MODEL_HI],
+                          adv_data[RF24G_OFF_MODEL_LO]) != RF24G_MODEL_SJ01)
+    {
+        return;
+    }
+
+    rf24g_key_val = adv_data[RF24G_OFF_KEY];
+    rf24g_rx_flag = 1;
 }
 
 static u8 rf24g_get_key_value(void)
@@ -96,11 +151,10 @@ static u8 rf24g_get_key_value(void)
         key_value = rf24g_key_val;
 
         /*
-            2.4G接收可能会丢失100~200ms的数据包（响应会慢一些）
-            值 == 20，10ms调用一次该函数，这里填充200ms的超时值
+            2.4G 接收可能短暂丢包：超时计数内保持最近一次键值，
+            超时计数按 RF24G_KEY_SCAN_TIME_MS 换算。
         */
         time_out_cnt = 20;
-        // time_out_cnt = 5;
 
         last_key_value = key_value;
         return key_value;
@@ -217,12 +271,7 @@ void rf24g_28keys_event_r1c1_click_handle(void)
             fc_effect.app_b = 100;
         }
 
-        /*
-            七彩灯的亮度值范围： 0 ~ 255 ，
-            但是只用到 25（255的10%） ~ 255，
-            这里通过计算，将 fc_effect.app_b 的 0 ~ 100 映射到 25 ~ 255
-        */
-        // fc_effect.b = (u16)fc_effect.app_b * (255 - 25) / 100 + 25;
+        // 亮度由 colorful_lights_set_brightness() 映射到有效亮度范围
         colorful_lights_set_brightness(fc_effect.app_b);
         WS2812FX_setBrightness(fc_effect.b);
 #if USER_DEBUG_ENABLE
@@ -250,17 +299,7 @@ void rf24g_28keys_event_r1c1_click_handle(void)
             fc_effect.app_speed = 100;
         }
 
-        /*
-            MODO_COLORFUL_LIGHTS_FLASH ~ MODE_COLORFUL_LIGHTS_AUTO 模式中，速度值范围：0 ~ 2000
-            一般只用 200 ~ 2000 这个范围，
-            这里通过计算将 fc_effect.dream_scene.speed 的值限制在 200 ~ 2000
-
-            MODO_COLORFUL_LIGHTS_FLASH ~ MODE_COLORFUL_LIGHTS_AUTO 模式中，速度值范围：0 ~ 5000
-            一般只用 200 ~ 5000 这个范围，
-            这里通过计算将 fc_effect.dream_scene.speed 的值限制在 200 ~ 5000
-        */
-        // fc_effect.dream_scene.speed = 2000 - ((u32)fc_effect.app_speed * (2000 - 200) / 100);
-        // fc_effect.dream_scene.speed = 5000 - ((u32)fc_effect.app_speed * (5000 - 200) / 100);
+        // 动态模式速度由 colorful_lights_set_speed() 换算为驱动速度
         colorful_lights_set_speed(fc_effect.app_speed);
 #if USER_DEBUG_ENABLE
         // printf("fc_effect.app_speed %u\n", (u16)fc_effect.app_speed);
@@ -297,7 +336,7 @@ void rf24g_28keys_event_r1c2_click_handle(void)
 
     if (IS_STATIC == fc_effect.Now_state)
     {
-        // 注意：不能让灯光亮度减到0%，灯光会熄灭
+        // 注意：亮度不能调到最低，否则灯光会熄灭
         const u8 step = 10;
         if (fc_effect.app_b > 0 + step)
         {
@@ -308,12 +347,7 @@ void rf24g_28keys_event_r1c2_click_handle(void)
             fc_effect.app_b = 0;
         }
 
-        /*
-            七彩灯的亮度值范围： 0 ~ 255 ，
-            但是只用到 25（255的10%） ~ 255，
-            这里通过计算，将 fc_effect.app_b 的 0 ~ 100 映射到 25 ~ 255
-        */
-        // fc_effect.b = (u16)fc_effect.app_b * (255 - 25) / 100 + 25;
+        // 亮度由 colorful_lights_set_brightness() 映射到有效亮度范围
         colorful_lights_set_brightness(fc_effect.app_b);
         WS2812FX_setBrightness(fc_effect.b);
 #if USER_DEBUG_ENABLE
@@ -342,17 +376,7 @@ void rf24g_28keys_event_r1c2_click_handle(void)
             fc_effect.app_speed = 0;
         }
 
-        /*
-            MODO_COLORFUL_LIGHTS_FLASH ~ MODE_COLORFUL_LIGHTS_AUTO 模式中，速度值范围：0 ~ 2000
-            一般只用 200 ~ 2000 这个范围，
-            这里通过计算将 fc_effect.dream_scene.speed 的值限制在 200 ~ 2000
-
-            MODO_COLORFUL_LIGHTS_FLASH ~ MODE_COLORFUL_LIGHTS_AUTO 模式中，速度值范围：0 ~ 5000
-            一般只用 200 ~ 5000 这个范围，
-            这里通过计算将 fc_effect.dream_scene.speed 的值限制在 200 ~ 5000
-        */
-        // fc_effect.dream_scene.speed = 2000 - ((u32)fc_effect.app_speed * (2000 - 200) / 100);
-        // fc_effect.dream_scene.speed = 5000 - ((u32)fc_effect.app_speed * (5000 - 200) / 100);
+        // 动态模式速度由 colorful_lights_set_speed() 换算为驱动速度
         colorful_lights_set_speed(fc_effect.app_speed);
 #if USER_DEBUG_ENABLE
         // printf("fc_effect.app_speed %u\n", (u16)fc_effect.app_speed);
