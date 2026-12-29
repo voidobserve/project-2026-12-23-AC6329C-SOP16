@@ -1,4 +1,4 @@
-// 中道单线通讯
+// 步进电机单线通讯
 // 控制步进电机
 #include "system/includes.h"
 #include "one_wire.h"
@@ -290,8 +290,7 @@ void __attribute__((weak)) make_one_wire(void)
 // }
 
 /**
- * @brief 125ms调用一次  放在定时器使用
- *
+ * @brief 由 user_timer_isr 周期调用，推进单线发送状态机
  */
 // AT_VOLATILE_RAM_CODE
 void one_wire_send(void)

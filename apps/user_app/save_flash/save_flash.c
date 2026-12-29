@@ -13,15 +13,10 @@ static volatile u8 flag_is_enable_to_save = 0; // 标志位，是否使能了保
 
 volatile save_flash_t save_data;
 
-/*******************************************************************************************************
-**函数名：上电读取FLASH里保存的指令数据
-**输  出：
-**输  入：读取 CFG_USER_COMMAND_BUF_DATA 里保存的最后一条接收到的指令，
-**描  述：读取 CFG_USER_LED_LEDGTH_DATA 里保存的第一次上电标志，灯带长度，顺序是：：第1字节：第一次上电标志位，第2、3字节：灯带长度
-**说  明：
-**版  本：
-**修改日期：
-*******************************************************************************************************/
+/**
+ * @brief 上电读取 flash 中保存的灯效/电机参数
+ *        长度不符或 header 无效时按首次上电处理，恢复默认参数
+ */
 void read_flash_device_status_init(void)
 {
     int ret = 0;
@@ -63,13 +58,8 @@ void read_flash_device_status_init(void)
 // 写入flash时间倒计时
 // void save_data_time_count_down(void *p)
 /**
- * @brief 写入flash倒计时
- *      10ms调用一次，不需要特别准确
- *
- *      如果 flag_is_enable_count_down == 1，表示使能倒计时
- *      如果 flag_is_enable_count_down == 0，表示未使能倒计时
- *
- *      计时结束，将 flag_is_enable_to_save 置一
+ * @brief 保存倒计时递减（周期调用）
+ *        倒计时结束后置保存标志，由主循环写 flash
  */
 void save_user_data_time_count_down(void)
 {

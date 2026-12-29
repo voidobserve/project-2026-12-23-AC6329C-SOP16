@@ -84,7 +84,7 @@ void rf_433_key_learn(void)
     if (KEY_EVENT_HOLD == rf_433_key_structure.rf_433_key_driver_event &&
         rf_433_key_structure.rf_433_key_latest_key_val == RF_433_LEARN_KEY_VAL)
     {
-        // 客户给到的遥控器，后面8位是键值，前面16位是地址
+        // 低 8 位为键值，高 16 位为地址
         // rf_433_addr_update(recv_rf_433_data >> 8);
         rf_433_addr_update(recv_rf_433_addr);
 

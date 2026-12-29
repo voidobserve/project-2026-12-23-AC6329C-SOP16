@@ -81,7 +81,7 @@ void io_ext_interrupt_syn(void)
 
 
 
-/**********************************  中道闹钟  *******************************************************/
+/**********************************  闹钟  *******************************************************/
 u8 set_week[ALARM_NUMBER][7];
 ALARM_CLOCK alarm_clock[3];
 TIME_CLOCK time_clock;
@@ -134,7 +134,7 @@ void parse_alarm_data(int index)
 }
 
 /**
- * @brief 关闭中道闹钟
+ * @brief 关闭闹钟
  *
  */
 void close_alarm(int index)

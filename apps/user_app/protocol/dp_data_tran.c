@@ -1212,7 +1212,7 @@ void parse_led_strip_data(u8 *pBuf, u8 len)
 
     /* 涂鸦DP协议解析 */
     // dp_extract_data_handle(pBuf);
-    /* 中道孔明灯协议解析 */
+    /* 业务数据解析 */
     parse_zd_data(pBuf, len);
     /* 为兼容全彩的协议 */
 

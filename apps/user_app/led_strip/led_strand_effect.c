@@ -871,9 +871,8 @@ static void ls_scene_effect(void)
     case MODE_COLORFUL_LIGHTS_BREATH: // 七彩灯呼吸
     {
         /*
-            注意，进入这里不会重新开始跑动画（样机对应的七彩灯呼吸在调节速度不会重新开始跑动画）
-
-            如果需要重新开始跑动画，在进入这里之前，需要先调用 WS2812FX_resetSegmentRuntime(0);
+            进入这里不会重新开始七彩灯呼吸动画（调速时不重启）；
+            如需重新开始，进入前先调用 WS2812FX_resetSegmentRuntime(0)。
         */
         WS2812FX_setSegment_colorOptions(
             0,                           // 第0段

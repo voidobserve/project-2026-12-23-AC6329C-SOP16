@@ -1192,7 +1192,7 @@ u16 meteor_lights_chase_with_max_brightness(void)
     // meteor_animation_step = _seg_len + fc_effect.meteor_tail_len; //
     meteor_animation_step = _seg_len + 6 + 8; // 动画长度：+第一段流星灯尾焰长度（6）+第二段流星灯+尾焰长度（6）
     /*
-        外部传入的speed在30~330，这里将样机的3s动画时间分成330份，再根据传入的speed细分动画时间
+        外部传入的 speed 归一化后，按动画步数细分每一步的时间。
     */
     return_value = (u32)3000 * _seg->speed / 330 / meteor_animation_step;
 
@@ -1336,7 +1336,7 @@ u16 meteor_lights_stack_flow_with_max_brightness(void)
         SET_CYCLE;
         Adafruit_NeoPixel_fill(BLACK, _seg->start, _seg_len); // 全段填黑色，灭灯
 
-        // 客户给的样机中，堆积流水没有时间间隔
+        // 堆积流水循环之间不插入额外时间间隔
         // return fc_effect.period_cnt; // 控制一轮动画之间的时间间隔
     }
 
@@ -1379,7 +1379,7 @@ u16 meteor_lights_stack_flow_plus_reverse_with_max_brightness(void)
         Adafruit_NeoPixel_fill(BLACK, _seg->start, _seg_len); // 全段填黑色，灭灯
         _seg_rt->aux_param = !_seg_rt->aux_param;
 
-        // 客户给的样机中，堆积流水没有时间间隔
+        // 堆积流水循环之间不插入额外时间间隔
         // return fc_effect.period_cnt; // 控制一轮动画之间的时间间隔
     }
 
@@ -1387,7 +1387,7 @@ u16 meteor_lights_stack_flow_plus_reverse_with_max_brightness(void)
 }
 
 // 流星灯单点流水，最后4个灯堆积
-// 只适用于七彩灯+流星灯，并且流星灯数量为12，不方便移植
+// 只适用于七彩灯+流星灯组合，灯数变化时不便移植
 u16 meteor_lights_single_flow_and_stack_with_max_brightness(void)
 {
     const u8 stack_num = 4; // 堆积流水灯数量（不能大于灯的长度，否则后续的计算会错误）

@@ -167,7 +167,7 @@ void motor_sound_sensitivity_sub(void)
 void sound_handle(void)
 {
 
-#if 1 // 移植其他项目的声控程序
+#if 1 // 声控采样与触发判断
 
     // if (fc_effect.on_off_flag != DEVICE_ON)
     // {
@@ -180,7 +180,7 @@ void sound_handle(void)
     static volatile u8 adc_v_n = 0;
     static volatile u8 adc_avrg_n = 0;
     static volatile u16 adc_v[SAMPLE_N] = {0};
-    static volatile u32 adc_avrg[10] = {0}; // 记录5个平均值
+    static volatile u32 adc_avrg[10] = {0}; // 保存滑动均值历史
     static volatile u32 adc_total[15] = {0};
     // u8 trg = 0;
     u8 trg_v = 0;
@@ -201,14 +201,14 @@ void sound_handle(void)
     // if (adc < 1000) // 当ADC值大于1000，说明硬件电路有问题
     if (adc_sum_n < 2000)
     {
-        // 从0开始，一直加到2000，每10ms加一，总共要20s
+        // 逐步累加采样值，建立初始背景均值
         adc_sum_n++;
     }
 
     if (adc_sum_n == 2000)
     {
         if (adc / (adc_sum / adc_sum_n) > 3)
-            return; // adc突变，大于平均值的3倍，丢弃改值
+            return; // 明显高于背景均值的突变采样值直接丢弃
 
         adc_sum = adc_sum - adc_sum / adc_sum_n;
     }
@@ -297,5 +297,5 @@ void sound_handle(void)
     }
     // } // if (adc < 1000) // 当ADC值大于1000，说明硬件电路有问题
 
-#endif // 移植其他项目的声控程序
+#endif // 声控采样与触发判断
 }

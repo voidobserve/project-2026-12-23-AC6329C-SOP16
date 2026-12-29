@@ -45,16 +45,7 @@ void fc_data_init(void)
     // fc_effect.ls_b = (MIN_BRIGHT_VALUE);
 
     fc_effect.app_speed = 50;
-    /*
-        MODO_COLORFUL_LIGHTS_FLASH ~ MODE_COLORFUL_LIGHTS_AUTO 模式中，速度值范围：0 ~ 2000
-        一般只用 200 ~ 2000 这个范围，
-        这里通过计算将 fc_effect.dream_scene.speed 的值限制在 200 ~ 2000
-
-        MODO_COLORFUL_LIGHTS_FLASH ~ MODE_COLORFUL_LIGHTS_AUTO 模式中，速度值范围：0 ~ 5000
-        一般只用 200 ~ 5000 这个范围，
-        这里通过计算将 fc_effect.dream_scene.speed 的值限制在 200 ~ 5000
-    */
-    // fc_effect.dream_scene.speed = 2000 - ((u32)fc_effect.app_speed * (2000 - 200) / 100);
+    // 将速度百分比换算为驱动层速度值
     fc_effect.dream_scene.speed = 5000 - ((u32)fc_effect.app_speed * (5000 - 200) / 100);
     // fc_effect.ls_speed = 3;
     fc_effect.sequence = NEO_RBGW;
@@ -278,8 +269,7 @@ void motor_close(void)
  */
 void colorful_lights_set_speed(u8 percent)
 {
-    // 将速度值限制在 200 ~ 5000 ， 0 ~ 100 % 映射到 5000 ~ 200
-    // 速度值越小，速度越快
+    // 将速度百分比映射为驱动速度值；速度值越小越快
     fc_effect.dream_scene.speed = 5000 - ((u32)fc_effect.app_speed * (5000 - 200) / 100);
 }
 
@@ -290,17 +280,13 @@ void colorful_lights_set_speed(u8 percent)
  */
 void meteor_lights_set_speed(u8 percent)
 {
-    // 最后得到的 fc_effect.star_speed 会在 30 ~ 330
+    // 将流星灯速度百分比映射为驱动速度值
     fc_effect.star_speed = 330 - ((u32)percent * (330 - 30)) / 100;
 }
 
 void colorful_lights_set_brightness(u8 percent)
 {
-    /*
-        七彩灯的亮度值范围： 0 ~ 255 ，
-        但是只用到 25（255的10%） ~ 255，
-        这里通过计算，将 fc_effect.app_b 的 0 ~ 100 映射到 25 ~ 255
-    */
+    // 将百分比亮度映射到有效亮度范围（避免最低亮度时全灭）
     fc_effect.b = (u16)percent * (255 - 25) / 100 + 25;
 }
 
@@ -329,12 +315,7 @@ void app_set_bright(u8 tp_b)
     }
 
     fc_effect.app_b = tp_b;
-    /*
-        七彩灯的亮度值范围： 0 ~ 255 ，
-        但是只用到 25（255的10%） ~ 255，
-        这里通过计算，将 fc_effect.app_b 的 0 ~ 100 映射到 25 ~ 255
-    */
-    // fc_effect.b = (u16)fc_effect.app_b * (255 - 25) / 100 + 25;
+    // 亮度由 colorful_lights_set_brightness() 映射到有效亮度范围
     colorful_lights_set_brightness(tp_b);
     WS2812FX_setBrightness(fc_effect.b);
 
@@ -375,17 +356,7 @@ void app_set_speed(u8 tp_speed)
     }
 
     fc_effect.app_speed = tp_speed;
-    /*
-        MODO_COLORFUL_LIGHTS_FLASH ~ MODE_COLORFUL_LIGHTS_AUTO 模式中，速度值范围：0 ~ 2000
-        一般只用 200 ~ 2000 这个范围，
-        这里通过计算将 fc_effect.dream_scene.speed 的值限制在 200 ~ 2000
-
-        MODO_COLORFUL_LIGHTS_FLASH ~ MODE_COLORFUL_LIGHTS_AUTO 模式中，速度值范围：0 ~ 5000
-        一般只用 200 ~ 5000 这个范围，
-        这里通过计算将 fc_effect.dream_scene.speed 的值限制在 200 ~ 5000
-    */
-    // fc_effect.dream_scene.speed = 2000 - ((u32)fc_effect.app_speed * (2000 - 200) / 100);
-    // fc_effect.dream_scene.speed = 5000 - ((u32)fc_effect.app_speed * (5000 - 200) / 100);
+    // 速度由 colorful_lights_set_speed() 换算为驱动速度
     colorful_lights_set_speed(tp_speed);
 
     printf("app_speed = %u\n", (u16)fc_effect.app_speed);
@@ -859,10 +830,7 @@ void app_set_mereor_speed(u8 tp_s)
         return;
     fc_effect.app_star_speed = tp_s;
 
-    /*
-        tp_s ： 0 ~ 100
-        最后得到的 fc_effect.star_speed 会在 30 ~ 330
-    */
+    // 将流星灯速度百分比映射为驱动速度值
     fc_effect.star_speed = MAX_STAR_SEPPD * (100 - fc_effect.app_star_speed + 10) / 100;
     printf("fc_effect.app_star_speed = %u\n", (u16)fc_effect.app_star_speed);
     printf("fc_effect.star_speed = %u\n", (u16)fc_effect.star_speed);

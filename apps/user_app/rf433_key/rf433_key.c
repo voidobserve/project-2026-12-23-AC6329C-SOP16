@@ -99,7 +99,7 @@ static u8 rf_433_key_get_value(void)
 
         last_rf_433_data = recv_rf_433_data;
 #if RF_433_LEARN_ENABLE
-        recv_rf_433_addr = recv_rf_433_data >> 8; // 存放接收到的遥控器的地址；客户给到的遥控器，后面8位是键值，前面16位是地址
+        recv_rf_433_addr = recv_rf_433_data >> 8; // 遥控器地址；低 8 位为键值，高 16 位为地址
 #endif                                            // #if RF_433_LEARN_ENABLE
         time_out_cnt = RF_433_KEY_SCAN_EFFECTIVE_TIME_OUT / RF_433_KEY_SCAN_CIRCLE_TIMES;
         ret = (u8)(recv_rf_433_data & 0xFF);
@@ -405,12 +405,7 @@ void rf_433_key_event_handle(void)
                 fc_effect.app_b = 100;
             }
 
-            /*
-                七彩灯的亮度值范围： 0 ~ 255 ，
-                但是只用到 25（255的10%） ~ 255，
-                这里通过计算，将 fc_effect.app_b 的 0 ~ 100 映射到 25 ~ 255
-            */
-            // fc_effect.b = (u16)fc_effect.app_b * (255 - 25) / 100 + 25;
+            // 亮度由 colorful_lights_set_brightness() 映射到有效亮度范围
             colorful_lights_set_brightness(fc_effect.app_b);
             WS2812FX_setBrightness(fc_effect.b);
             printf("fc_effect.app_b %u\n", (u16)fc_effect.app_b);
@@ -436,17 +431,7 @@ void rf_433_key_event_handle(void)
                 fc_effect.app_speed = 100;
             }
 
-            /*
-                MODO_COLORFUL_LIGHTS_FLASH ~ MODE_COLORFUL_LIGHTS_AUTO 模式中，速度值范围：0 ~ 2000
-                一般只用 200 ~ 2000 这个范围，
-                这里通过计算将 fc_effect.dream_scene.speed 的值限制在 200 ~ 2000
-
-                MODO_COLORFUL_LIGHTS_FLASH ~ MODE_COLORFUL_LIGHTS_AUTO 模式中，速度值范围：0 ~ 5000
-                一般只用 200 ~ 5000 这个范围，
-                这里通过计算将 fc_effect.dream_scene.speed 的值限制在 200 ~ 5000
-            */
-            // fc_effect.dream_scene.speed = 2000 - ((u32)fc_effect.app_speed * (2000 - 200) / 100);
-            // fc_effect.dream_scene.speed = 5000 - ((u32)fc_effect.app_speed * (5000 - 200) / 100);
+            // 动态模式速度由 colorful_lights_set_speed() 换算为驱动速度
             colorful_lights_set_speed(fc_effect.app_speed);
             printf("fc_effect.app_speed %u\n", (u16)fc_effect.app_speed);
             printf("fc_effect.dream_scene.speed %u\n", (u16)fc_effect.dream_scene.speed);
@@ -479,7 +464,7 @@ void rf_433_key_event_handle(void)
 
         if (IS_STATIC == fc_effect.Now_state)
         {
-            // 注意：不能让灯光亮度减到0%，灯光会熄灭
+        // 注意：亮度不能调到最低，否则灯光会熄灭
             const u8 step = 10;
             if (fc_effect.app_b > 0 + step)
             {
@@ -490,12 +475,7 @@ void rf_433_key_event_handle(void)
                 fc_effect.app_b = 0;
             }
 
-            /*
-                七彩灯的亮度值范围： 0 ~ 255 ，
-                但是只用到 25（255的10%） ~ 255，
-                这里通过计算，将 fc_effect.app_b 的 0 ~ 100 映射到 25 ~ 255
-            */
-            // fc_effect.b = (u16)fc_effect.app_b * (255 - 25) / 100 + 25;
+            // 亮度由 colorful_lights_set_brightness() 映射到有效亮度范围
             colorful_lights_set_brightness(fc_effect.app_b);
             WS2812FX_setBrightness(fc_effect.b);
             printf("fc_effect.app_b %u\n", (u16)fc_effect.app_b);
@@ -521,17 +501,7 @@ void rf_433_key_event_handle(void)
                 fc_effect.app_speed = 0;
             }
 
-            /*
-                MODO_COLORFUL_LIGHTS_FLASH ~ MODE_COLORFUL_LIGHTS_AUTO 模式中，速度值范围：0 ~ 2000
-                一般只用 200 ~ 2000 这个范围，
-                这里通过计算将 fc_effect.dream_scene.speed 的值限制在 200 ~ 2000
-
-                MODO_COLORFUL_LIGHTS_FLASH ~ MODE_COLORFUL_LIGHTS_AUTO 模式中，速度值范围：0 ~ 5000
-                一般只用 200 ~ 5000 这个范围，
-                这里通过计算将 fc_effect.dream_scene.speed 的值限制在 200 ~ 5000
-            */
-            // fc_effect.dream_scene.speed = 2000 - ((u32)fc_effect.app_speed * (2000 - 200) / 100);
-            // fc_effect.dream_scene.speed = 5000 - ((u32)fc_effect.app_speed * (5000 - 200) / 100);
+            // 动态模式速度由 colorful_lights_set_speed() 换算为驱动速度
             colorful_lights_set_speed(fc_effect.app_speed);
             printf("fc_effect.app_speed %u\n", (u16)fc_effect.app_speed);
             printf("fc_effect.dream_scene.speed %u\n", (u16)fc_effect.dream_scene.speed);
