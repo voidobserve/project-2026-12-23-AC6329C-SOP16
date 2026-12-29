@@ -1,7 +1,9 @@
 
-# make 编译并下载
-# make VERBOSE=1 显示编译详细过程
-# make clean 清除编译临时文件
+# make / make all  编译、链接、后处理并下载（无设备时只打包）
+# make build       仅编译和链接，不执行后处理/下载
+# make rebuild     清理后重新编译并下载
+# make clean       清除编译临时文件
+# make VERBOSE=1   显示编译详细过程
 #
 # 注意： Linux 下编译方式：
 #     1. 从 http://pkgman.jieliapp.com/doc/all 处找到下载链接
@@ -559,7 +561,7 @@ LINK_AT ?= 1
 # 表示下面的不是一个文件的名字，无论是否存在 all, clean, pre_build 这样的文件
 # 还是要执行命令
 # see: https://www.gnu.org/software/make/manual/html_node/Phony-Targets.html
-.PHONY: all clean pre_build
+.PHONY: all build clean pre_build rebuild
 
 # 不要使用 make 预设置的规则
 # see: https://www.gnu.org/software/make/manual/html_node/Suffix-Rules.html
@@ -568,6 +570,9 @@ LINK_AT ?= 1
 all: pre_build $(OUT_ELF)
 	$(info +POST-BUILD)
 	$(QUITE) $(RUN_POST_SCRIPT) sdk
+
+# 仅编译和链接，不执行后处理/下载
+build: pre_build $(OUT_ELF)
 
 pre_build:
 	$(info +PRE-BUILD)
@@ -580,6 +585,11 @@ pre_build:
 clean:
 	$(QUITE) $(RM) $(OUT_ELF)
 	$(QUITE) $(RM) $(BUILD_DIR)
+
+# 清理后重新编译并下载
+rebuild:
+	$(QUITE) $(MAKE) clean
+	$(QUITE) $(MAKE) all
 
 
 

@@ -2,47 +2,87 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "all",
+            "label": "编译并下载",
             "type": "shell",
-            "windows": {
-                "command": ".vscode/winmk.bat all"
+            "command": ".\\.vscode\\winmk.bat -C apps/spp_and_le/board/bd19 all",
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "shell": {
+                    "executable": "cmd.exe",
+                    "args": ["/d", "/c"]
+                }
             },
-            "command": "make all -j`nproc`",
+            "detail": "与 Code::Blocks Build 一致：编译、链接、后处理；设备在线时下载，离线时只打包",
             "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            },
             "group": {
                 "kind": "build",
                 "isDefault": true
             }
+        },
+        {
+            "label": "仅编译（不下载）",
+            "type": "shell",
+            "command": ".\\.vscode\\winmk.bat -C apps/spp_and_le/board/bd19 build",
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "shell": {
+                    "executable": "cmd.exe",
+                    "args": ["/d", "/c"]
+                }
+            },
+            "detail": "只生成 sdk.elf，不执行后处理/下载",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            },
+            "group": "build"
+        },
+        {
+            "label": "重新编译并下载",
+            "type": "shell",
+            "command": ".\\.vscode\\winmk.bat -C apps/spp_and_le/board/bd19 rebuild",
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "shell": {
+                    "executable": "cmd.exe",
+                    "args": ["/d", "/c"]
+                }
+            },
+            "detail": "先清理 make 产物，再按“编译并下载”流程重编",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            },
+            "group": "build"
+        },
+        {
+            "label": "清理",
+            "type": "shell",
+            "command": ".\\.vscode\\winmk.bat -C apps/spp_and_le/board/bd19 clean",
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "shell": {
+                    "executable": "cmd.exe",
+                    "args": ["/d", "/c"]
+                }
+            },
+            "detail": "删除 make 编译产物（objs/ 与 sdk.elf）",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            },
+            "group": "build"
         }
-        ,{
-            "label": "clean",
-            "type": "shell",
-            "windows": {
-                "command": ".vscode/winmk.bat clean"
-            },
-            "command": "make clean -j`nproc`",
-            "problemMatcher": [],
-            "group": "build"
-        } 
-        ,{
-            "label": "ac632n_spp_and_le",
-            "type": "shell",
-            "windows": {
-                "command": ".vscode/winmk.bat ac632n_spp_and_le"
-            },
-            "command": "make ac632n_spp_and_le -j`nproc`",
-            "problemMatcher": [],
-            "group": "build"
-        } 
-        ,{
-            "label": "clean_ac632n_spp_and_le",
-            "type": "shell",
-            "windows": {
-                "command": ".vscode/winmk.bat clean_ac632n_spp_and_le"
-            },
-            "command": "make clean_ac632n_spp_and_le -j`nproc`",
-            "problemMatcher": [],
-            "group": "build"
-        } 
     ]
 }

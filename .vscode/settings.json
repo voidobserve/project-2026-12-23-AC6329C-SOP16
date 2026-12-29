@@ -43,6 +43,9 @@
         "rf433_learn.h": "c"
     },
     "taskManager.favorites": [
-        "project-2026-12-23-AC6329C-SOP16/Workspace/ac632n_spp_and_le"
+        "project-2026-12-23-AC6329C-SOP16/Workspace/编译并下载",
+        "project-2026-12-23-AC6329C-SOP16/Workspace/仅编译（不下载）",
+        "project-2026-12-23-AC6329C-SOP16/Workspace/重新编译并下载",
+        "project-2026-12-23-AC6329C-SOP16/Workspace/清理"
     ]
 }
