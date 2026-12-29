@@ -923,10 +923,14 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../../user_app/protocol/dp_data_tran.h" />
-		<Unit filename="../../../user_app/rf24g_key/rf24g_key.c">
+		<Unit filename="../../../user_app/rf24g_key/rf24g_key_driver.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="../../../user_app/rf24g_key/rf24g_key.h" />
+		<Unit filename="../../../user_app/rf24g_key/rf24g_key_driver.h" />
+		<Unit filename="../../../user_app/rf24g_key/rf24g_key_handler.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../user_app/rf24g_key/rf24g_key_handler.h" />
 		<Unit filename="../../../user_app/rf433_key/rf433_key.c">
 			<Option compilerVar="CC" />
 		</Unit>

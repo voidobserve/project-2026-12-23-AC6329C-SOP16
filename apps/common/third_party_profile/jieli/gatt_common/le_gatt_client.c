@@ -41,7 +41,7 @@
 #define LOG_CLI_ENABLE
 #include "debug.h"
 
-#include "rf24g_key.h"
+#include "rf24g_key_driver.h"
 
 #if TCFG_USER_BLE_ENABLE && CONFIG_BT_GATT_COMMON_ENABLE
 

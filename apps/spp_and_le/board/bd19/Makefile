@@ -375,7 +375,8 @@ c_SRC_FILES := \
 	../../../../apps/user_app/led_strip/paint_tool.c \
 	../../../../apps/user_app/one_wire/one_wire.c \
 	../../../../apps/user_app/protocol/dp_data_tran.c \
-	../../../../apps/user_app/rf24g_key/rf24g_key.c \
+	../../../../apps/user_app/rf24g_key/rf24g_key_driver.c \
+	../../../../apps/user_app/rf24g_key/rf24g_key_handler.c \
 	../../../../apps/user_app/rf433_key/rf433_key.c \
 	../../../../apps/user_app/rf433_key/rf433_learn.c \
 	../../../../apps/user_app/save_flash/save_flash.c \

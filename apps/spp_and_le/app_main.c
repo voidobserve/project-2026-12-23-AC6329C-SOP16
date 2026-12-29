@@ -35,7 +35,7 @@
 #include "led_strand_effect.h"
 #include "WS2812FX.h"
 
-#include "rf24g_key.h"
+#include "rf24g_key_driver.h"
 #include "user_include.h"
 #include "user_ble_notify.h"
 
@@ -391,17 +391,6 @@ void main_while(void)
 
         save_user_data_time_count_down();
         save_user_data_handle();
-
-        // 测试主循环执行时间
-        // {
-        //     static u16 cnt = 0;
-        //     cnt++;
-        //     if (cnt >= 100)
-        //     {
-        //         cnt = 0;
-        //         printf("main circle\n"); // 主循环约10ms
-        //     }
-        // }
 
         os_time_dly(1);
     }

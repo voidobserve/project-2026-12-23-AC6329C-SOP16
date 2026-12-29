@@ -24,8 +24,8 @@
 
 #define AT_UART_PORT_ID        3  // wakeup_param 里面的port id
 
-#include "../../../../apps/user_app/rf433_key/rf433_key.h" // rf433  
-#include "../../../../apps/user_app/rf24g_key/rf24g_key.h"
+#include "rf433_key.h"
+#include "rf24g_key_driver.h"
 
 void board_power_init(void);
 

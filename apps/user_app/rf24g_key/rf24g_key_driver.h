@@ -1,5 +1,5 @@
-#ifndef __RF24G_KEY_H__
-#define __RF24G_KEY_H__
+#ifndef __RF24G_KEY_DRIVER_H__
+#define __RF24G_KEY_DRIVER_H__
 
 #include <stdint.h>
 #include "includes.h"
@@ -255,14 +255,11 @@ enum
 #define RF24G_HEX_INVALID (0xFF)
 #define RF24G_MODEL_SJ01 (0x01)
 
-// 给【指向 2.4G 按键按下事件处理函数的指针类型】起别名
-// 处理函数统一命名为 rf24g_28keys_event_r<行>c<列>_press_handle
-typedef void (*rf24_key_handle_func_t)(void);
 
+// 2.4G 遥控驱动接口；按键事件表与业务处理函数见 rf24g_key_handler.h
 extern volatile struct key_driver_para rf24g_scan_para;
 extern volatile u8 rf24g_key_driver_value;
 extern volatile u8 rf24g_key_driver_event;
-extern const rf24_key_handle_func_t rf24_28keys_handle_func_buff[RF24G_28_KEY_EVENT_MAX];
 
 void rf24g_scan(const uint8_t *adv_data, uint16_t len);
 void rf24_key_handle(void);
