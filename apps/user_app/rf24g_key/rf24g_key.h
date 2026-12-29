@@ -47,7 +47,7 @@ enum
     RF24G_KEY_VAL_R7C4 = 0x04,
 };
 
-// 定义按键事件 （28个按键）
+// 定义按键事件（28 个按键）；当前只响应 PRESS，处理函数统一为 *_press_handle
 enum
 {
     RF24G_28_KEY_EVENT_R1C1_PRESS = 0x00,
@@ -255,7 +255,8 @@ enum
 #define RF24G_HEX_INVALID (0xFF)
 #define RF24G_MODEL_SJ01 (0x01)
 
-// 给【指向遥控器按键事件处理函数的指针类型】起别名
+// 给【指向 2.4G 按键按下事件处理函数的指针类型】起别名
+// 处理函数统一命名为 rf24g_28keys_event_r<行>c<列>_press_handle
 typedef void (*rf24_key_handle_func_t)(void);
 
 extern volatile struct key_driver_para rf24g_scan_para;

@@ -8,7 +8,8 @@
 #if (RF24GKEY_ENABLE)
 
 /*
-    28 键 2.4G 遥控器按键表（SJ-01 帧，帧格式见 rf24g_key.h）
+    28 键 2.4G 遥控器按键表（SJ-01 帧，帧格式见 rf24g_key.h）。
+    处理层只响应按下事件：事件表只登记 *_PRESS，处理函数统一为 *_press_handle。
 */
 const u8 rf24g_key_type_28keys_table[][RF34G_KEY_EVENT_MAX + 1] = {
     {RF24G_KEY_VAL_R1C1, RF24G_28_KEY_EVENT_R1C1_PRESS, RF24G_28_KEY_EVENT_R1C1_CLICK, RF24G_28_KEY_EVENT_R1C1_LONG, RF24G_28_KEY_EVENT_R1C1_HOLD, RF24G_28_KEY_EVENT_R1C1_LOOSE},
@@ -174,6 +175,7 @@ u8 rf24g_convert_key_event(u8 key_value, u8 key_driver_event)
 {
     // 将key_driver_scan得到的key_event转换成自定义的key_event对应的索引
     // 索引对应 rf24g_key_event_table[][] 中的索引
+    // 事件仍全部转换；当前事件表只登记 *_PRESS，其它事件以后可按需登记处理函数
     u8 key_event_index = 0; // 默认为0，0对应无效索引
     if (KEY_EVENT_PRESS == key_driver_event)
     {
@@ -224,6 +226,7 @@ void rf24_key_handle(void)
 
     rf24g_key_event = rf24g_convert_key_event(rf24g_key_driver_value, rf24g_key_driver_event);
     rf24g_key_driver_value = NO_KEY; // 置为无效键值（由于扫描函数只更新，不会清除，在这里要清除）
+    rf24g_key_driver_event = KEY_EVENT_NONE; // 事件只用一次，避免残留
 
     if (rf24g_key_event == RF24G_28_KEY_EVENT_NONE)
     {
@@ -247,7 +250,7 @@ void rf24_key_handle(void)
 
 // =============================================================================
 
-void rf24g_28keys_event_r1c1_click_handle(void)
+void rf24g_28keys_event_r1c1_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     printf("28keys event r1c1\n");
@@ -322,7 +325,7 @@ void rf24g_28keys_event_r1c1_click_handle(void)
     }
 }
 
-void rf24g_28keys_event_r1c2_click_handle(void)
+void rf24g_28keys_event_r1c2_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     printf("28keys event r1c2\n");
@@ -399,7 +402,7 @@ void rf24g_28keys_event_r1c2_click_handle(void)
     }
 }
 
-void rf24g_28keys_event_r1c3_click_handle(void)
+void rf24g_28keys_event_r1c3_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     printf("28keys event r1c3\n");
@@ -427,7 +430,7 @@ void rf24g_28keys_event_r1c3_click_handle(void)
     fd_meteor_on_off(); // 向app反馈流星灯的开关机状态
 }
 
-void rf24g_28keys_event_r1c4_click_handle(void)
+void rf24g_28keys_event_r1c4_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     printf("28keys event r1c4\n");
@@ -446,7 +449,7 @@ void rf24g_28keys_event_r1c4_click_handle(void)
     fd_meteor_on_off(); // 向app反馈流星灯的开关机状态
 }
 
-void rf24g_28keys_event_r2c1_click_handle(void)
+void rf24g_28keys_event_r2c1_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r2c1\n");
@@ -461,7 +464,7 @@ void rf24g_28keys_event_r2c1_click_handle(void)
     colorful_lights_set_static_color(RED);
 }
 
-void rf24g_28keys_event_r2c2_click_handle(void)
+void rf24g_28keys_event_r2c2_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r2c2\n");
@@ -476,7 +479,7 @@ void rf24g_28keys_event_r2c2_click_handle(void)
     colorful_lights_set_static_color(GREEN);
 }
 
-void rf24g_28keys_event_r2c3_click_handle(void)
+void rf24g_28keys_event_r2c3_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r2c3\n");
@@ -491,7 +494,7 @@ void rf24g_28keys_event_r2c3_click_handle(void)
     colorful_lights_set_static_color(BLUE);
 }
 
-void rf24g_28keys_event_r2c4_click_handle(void)
+void rf24g_28keys_event_r2c4_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r2c4\n");
@@ -512,7 +515,7 @@ void rf24g_28keys_event_r2c4_click_handle(void)
     colorful_lights_set_static_mode(color_structure);
 }
 
-void rf24g_28keys_event_r3c1_click_handle(void)
+void rf24g_28keys_event_r3c1_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r3c1\n");
@@ -528,7 +531,7 @@ void rf24g_28keys_event_r3c1_click_handle(void)
     colorful_lights_set_static_color(ORANGE);
 }
 
-void rf24g_28keys_event_r3c2_click_handle(void)
+void rf24g_28keys_event_r3c2_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r3c2\n");
@@ -544,7 +547,7 @@ void rf24g_28keys_event_r3c2_click_handle(void)
     colorful_lights_set_static_color(YELLOW);
 }
 
-void rf24g_28keys_event_r3c3_click_handle(void)
+void rf24g_28keys_event_r3c3_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r3c3\n");
@@ -564,7 +567,7 @@ void rf24g_28keys_event_r3c3_click_handle(void)
     colorful_lights_set_static_mode(color_structure);
 }
 
-void rf24g_28keys_event_r3c4_click_handle(void)
+void rf24g_28keys_event_r3c4_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r3c4\n");
@@ -584,7 +587,7 @@ void rf24g_28keys_event_r3c4_click_handle(void)
     colorful_lights_set_static_mode(color_structure);
 }
 
-void rf24g_28keys_event_r4c1_click_handle(void)
+void rf24g_28keys_event_r4c1_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r4c1\n");
@@ -618,7 +621,7 @@ void rf24g_28keys_event_r4c1_click_handle(void)
     // set_fc_effect();
 }
 
-void rf24g_28keys_event_r4c2_click_handle(void)
+void rf24g_28keys_event_r4c2_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r4c2\n");
@@ -652,7 +655,7 @@ void rf24g_28keys_event_r4c2_click_handle(void)
     // set_fc_effect();
 }
 
-void rf24g_28keys_event_r4c3_click_handle(void)
+void rf24g_28keys_event_r4c3_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r4c3\n");
@@ -672,7 +675,7 @@ void rf24g_28keys_event_r4c3_click_handle(void)
     colorful_lights_set_static_mode(color_structure);
 }
 
-void rf24g_28keys_event_r4c4_click_handle(void)
+void rf24g_28keys_event_r4c4_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r4c4\n");
@@ -696,7 +699,7 @@ void rf24g_28keys_event_r4c4_click_handle(void)
     // set_fc_effect();
 }
 
-void rf24g_28keys_event_r5c1_click_handle(void)
+void rf24g_28keys_event_r5c1_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r5c1\n");
@@ -733,7 +736,7 @@ void rf24g_28keys_event_r5c1_click_handle(void)
     set_fc_effect();
 }
 
-void rf24g_28keys_event_r5c2_click_handle(void)
+void rf24g_28keys_event_r5c2_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r5c2\n");
@@ -770,7 +773,7 @@ void rf24g_28keys_event_r5c2_click_handle(void)
     set_fc_effect();
 }
 
-void rf24g_28keys_event_r5c3_click_handle(void)
+void rf24g_28keys_event_r5c3_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r5c3\n");
@@ -808,7 +811,7 @@ void rf24g_28keys_event_r5c3_click_handle(void)
     set_fc_effect();
 }
 
-void rf24g_28keys_event_r5c4_click_handle(void)
+void rf24g_28keys_event_r5c4_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r5c4\n");
@@ -841,7 +844,7 @@ void rf24g_28keys_event_r5c4_click_handle(void)
     set_fc_effect();
 }
 
-void rf24g_28keys_event_r6c1_click_handle(void)
+void rf24g_28keys_event_r6c1_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r6c1\n");
@@ -886,7 +889,7 @@ void rf24g_28keys_event_r6c1_click_handle(void)
     fd_meteor_on_off(); // 向app反馈流星灯的开关机状态
 }
 
-void rf24g_28keys_event_r6c2_click_handle(void)
+void rf24g_28keys_event_r6c2_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r6c2\n");
@@ -909,7 +912,7 @@ void rf24g_28keys_event_r6c2_click_handle(void)
     ls_meteor_stat_effect(); // 根据索引值，设置流星灯模式
 }
 
-void rf24g_28keys_event_r6c3_click_handle(void)
+void rf24g_28keys_event_r6c3_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r6c3\n");
@@ -956,7 +959,7 @@ void rf24g_28keys_event_r6c3_click_handle(void)
     ls_meteor_stat_effect(); // 根据索引值，设置流星灯模式
 }
 
-void rf24g_28keys_event_r6c4_click_handle(void)
+void rf24g_28keys_event_r6c4_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r6c4\n");
@@ -1003,7 +1006,7 @@ void rf24g_28keys_event_r6c4_click_handle(void)
     ls_meteor_stat_effect(); // 根据索引值，设置流星灯模式
 }
 
-void rf24g_28keys_event_r7c1_click_handle(void)
+void rf24g_28keys_event_r7c1_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     printf("28keys event r7c1\n");
@@ -1020,7 +1023,7 @@ void rf24g_28keys_event_r7c1_click_handle(void)
     fb_motor_mode(); // 向app反馈电机的状态
 }
 
-void rf24g_28keys_event_r7c2_click_handle(void)
+void rf24g_28keys_event_r7c2_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     printf("28keys event r7c2\n");
@@ -1031,7 +1034,7 @@ void rf24g_28keys_event_r7c2_click_handle(void)
     fb_motor_mode(); // 向app反馈电机的状态
 }
 
-void rf24g_28keys_event_r7c3_click_handle(void)
+void rf24g_28keys_event_r7c3_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r7c3\n");
@@ -1089,7 +1092,7 @@ void rf24g_28keys_event_r7c3_click_handle(void)
     }
 }
 
-void rf24g_28keys_event_r7c4_click_handle(void)
+void rf24g_28keys_event_r7c4_press_handle(void)
 {
 #if USER_DEBUG_ENABLE
     // printf("28keys event r7c4\n");
@@ -1146,64 +1149,67 @@ void rf24g_28keys_event_r7c4_click_handle(void)
     }
 }
 
+/*
+    按键事件 -> 处理函数查表：只登记 *_PRESS，其余事件（CLICK/LONG/HOLD/LOOSE）不处理。
+*/
 const rf24_key_handle_func_t rf24_28keys_handle_func_buff[RF24G_28_KEY_EVENT_MAX] = {
-    [RF24G_28_KEY_EVENT_R1C1_PRESS] = rf24g_28keys_event_r1c1_click_handle, // 按键事件处理函数
+    [RF24G_28_KEY_EVENT_R1C1_PRESS] = rf24g_28keys_event_r1c1_press_handle, // 按键事件处理函数
 
-    [RF24G_28_KEY_EVENT_R1C2_PRESS] = rf24g_28keys_event_r1c2_click_handle,
+    [RF24G_28_KEY_EVENT_R1C2_PRESS] = rf24g_28keys_event_r1c2_press_handle,
 
-    [RF24G_28_KEY_EVENT_R1C3_PRESS] = rf24g_28keys_event_r1c3_click_handle,
+    [RF24G_28_KEY_EVENT_R1C3_PRESS] = rf24g_28keys_event_r1c3_press_handle,
 
-    [RF24G_28_KEY_EVENT_R1C4_PRESS] = rf24g_28keys_event_r1c4_click_handle,
+    [RF24G_28_KEY_EVENT_R1C4_PRESS] = rf24g_28keys_event_r1c4_press_handle,
     // =======================================================================
 
-    [RF24G_28_KEY_EVENT_R2C1_PRESS] = rf24g_28keys_event_r2c1_click_handle,
+    [RF24G_28_KEY_EVENT_R2C1_PRESS] = rf24g_28keys_event_r2c1_press_handle,
 
-    [RF24G_28_KEY_EVENT_R2C2_PRESS] = rf24g_28keys_event_r2c2_click_handle,
+    [RF24G_28_KEY_EVENT_R2C2_PRESS] = rf24g_28keys_event_r2c2_press_handle,
 
-    [RF24G_28_KEY_EVENT_R2C3_PRESS] = rf24g_28keys_event_r2c3_click_handle,
+    [RF24G_28_KEY_EVENT_R2C3_PRESS] = rf24g_28keys_event_r2c3_press_handle,
 
-    [RF24G_28_KEY_EVENT_R2C4_PRESS] = rf24g_28keys_event_r2c4_click_handle,
+    [RF24G_28_KEY_EVENT_R2C4_PRESS] = rf24g_28keys_event_r2c4_press_handle,
 
     // =======================================================================
-    [RF24G_28_KEY_EVENT_R3C1_PRESS] = rf24g_28keys_event_r3c1_click_handle,
+    [RF24G_28_KEY_EVENT_R3C1_PRESS] = rf24g_28keys_event_r3c1_press_handle,
 
-    [RF24G_28_KEY_EVENT_R3C2_PRESS] = rf24g_28keys_event_r3c2_click_handle,
+    [RF24G_28_KEY_EVENT_R3C2_PRESS] = rf24g_28keys_event_r3c2_press_handle,
 
-    [RF24G_28_KEY_EVENT_R3C3_PRESS] = rf24g_28keys_event_r3c3_click_handle,
+    [RF24G_28_KEY_EVENT_R3C3_PRESS] = rf24g_28keys_event_r3c3_press_handle,
 
-    [RF24G_28_KEY_EVENT_R3C4_PRESS] = rf24g_28keys_event_r3c4_click_handle,
+    [RF24G_28_KEY_EVENT_R3C4_PRESS] = rf24g_28keys_event_r3c4_press_handle,
     // =======================================================================
-    [RF24G_28_KEY_EVENT_R4C1_PRESS] = rf24g_28keys_event_r4c1_click_handle,
+    [RF24G_28_KEY_EVENT_R4C1_PRESS] = rf24g_28keys_event_r4c1_press_handle,
 
-    [RF24G_28_KEY_EVENT_R4C2_PRESS] = rf24g_28keys_event_r4c2_click_handle,
+    [RF24G_28_KEY_EVENT_R4C2_PRESS] = rf24g_28keys_event_r4c2_press_handle,
 
-    [RF24G_28_KEY_EVENT_R4C3_PRESS] = rf24g_28keys_event_r4c3_click_handle,
+    [RF24G_28_KEY_EVENT_R4C3_PRESS] = rf24g_28keys_event_r4c3_press_handle,
 
-    [RF24G_28_KEY_EVENT_R4C4_PRESS] = rf24g_28keys_event_r4c4_click_handle,
+    [RF24G_28_KEY_EVENT_R4C4_PRESS] = rf24g_28keys_event_r4c4_press_handle,
     // =======================================================================
-    [RF24G_28_KEY_EVENT_R5C1_PRESS] = rf24g_28keys_event_r5c1_click_handle,
+    [RF24G_28_KEY_EVENT_R5C1_PRESS] = rf24g_28keys_event_r5c1_press_handle,
 
-    [RF24G_28_KEY_EVENT_R5C2_PRESS] = rf24g_28keys_event_r5c2_click_handle,
+    [RF24G_28_KEY_EVENT_R5C2_PRESS] = rf24g_28keys_event_r5c2_press_handle,
 
-    [RF24G_28_KEY_EVENT_R5C3_PRESS] = rf24g_28keys_event_r5c3_click_handle,
+    [RF24G_28_KEY_EVENT_R5C3_PRESS] = rf24g_28keys_event_r5c3_press_handle,
 
-    [RF24G_28_KEY_EVENT_R5C4_PRESS] = rf24g_28keys_event_r5c4_click_handle,
+    [RF24G_28_KEY_EVENT_R5C4_PRESS] = rf24g_28keys_event_r5c4_press_handle,
     // =======================================================================
-    [RF24G_28_KEY_EVENT_R6C1_PRESS] = rf24g_28keys_event_r6c1_click_handle,
+    [RF24G_28_KEY_EVENT_R6C1_PRESS] = rf24g_28keys_event_r6c1_press_handle,
 
-    [RF24G_28_KEY_EVENT_R6C2_PRESS] = rf24g_28keys_event_r6c2_click_handle,
+    [RF24G_28_KEY_EVENT_R6C2_PRESS] = rf24g_28keys_event_r6c2_press_handle,
 
-    [RF24G_28_KEY_EVENT_R6C3_PRESS] = rf24g_28keys_event_r6c3_click_handle,
+    [RF24G_28_KEY_EVENT_R6C3_PRESS] = rf24g_28keys_event_r6c3_press_handle,
 
-    [RF24G_28_KEY_EVENT_R6C4_PRESS] = rf24g_28keys_event_r6c4_click_handle,
+    [RF24G_28_KEY_EVENT_R6C4_PRESS] = rf24g_28keys_event_r6c4_press_handle,
     // =======================================================================
-    [RF24G_28_KEY_EVENT_R7C1_PRESS] = rf24g_28keys_event_r7c1_click_handle,
+    [RF24G_28_KEY_EVENT_R7C1_PRESS] = rf24g_28keys_event_r7c1_press_handle,
 
-    [RF24G_28_KEY_EVENT_R7C2_PRESS] = rf24g_28keys_event_r7c2_click_handle,
+    [RF24G_28_KEY_EVENT_R7C2_PRESS] = rf24g_28keys_event_r7c2_press_handle,
 
-    [RF24G_28_KEY_EVENT_R7C3_PRESS] = rf24g_28keys_event_r7c3_click_handle,
+    [RF24G_28_KEY_EVENT_R7C3_PRESS] = rf24g_28keys_event_r7c3_press_handle,
 
-    [RF24G_28_KEY_EVENT_R7C4_PRESS] = rf24g_28keys_event_r7c4_click_handle,
+    [RF24G_28_KEY_EVENT_R7C4_PRESS] = rf24g_28keys_event_r7c4_press_handle,
 
 };
 
